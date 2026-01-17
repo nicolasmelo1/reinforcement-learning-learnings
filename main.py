@@ -1,6 +1,8 @@
 from rll.taxi import run as run_taxi, train_with_hyperparameters as train_taxi
 from rll.mountain_car_sarsa import (
     train_with_hyperparameters as train_mountain_car_sarsa,
+    run as run_mountain_car_sarsa,
+    check_success_rate as check_success_rate_mountain_car_sarsa,
 )
 import argparse
 
@@ -26,6 +28,10 @@ def main():
     elif args.project == "mountain_car":
         if args.trainOrRun == "train":
             train_mountain_car_sarsa()
+        elif args.trainOrRun == "run":
+            run_mountain_car_sarsa(args.model)
+        elif args.trainOrRun == "check_success_rate":
+            check_success_rate_mountain_car_sarsa()
 
 
 if __name__ == "__main__":
