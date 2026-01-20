@@ -45,7 +45,7 @@ def run(
     for model in models_to_run:
         print(f"Running model: {model}")
 
-        env = gym.make("MountainCar-v0", render_mode="rgb_array")
+        env = gym.make("MountainCar-v0", render_mode="human")
         # env.metadata["render_fps"] = 360
         agent = SarsaAgent.load(_model_path(model))
         agent.env = env
@@ -135,8 +135,8 @@ def train_with_hyperparameter(idx: int, hyperparameter: Hyperparameter):
     print(
         f"Training with alpha: {hyperparameter.alpha} and gamma: {hyperparameter.gamma}"
     )
-    env = gym.make("MountainCar-v0", render_mode="rgb_array")
-    # env.metadata["render_fps"] = 360
+    env = gym.make("MountainCar-v0", render_mode="human")
+    env.metadata["render_fps"] = 360
     agent = SarsaAgent(env, hyperparameter)
     rewards, max_positions = loop(agent, hyperparameter)
     os.makedirs(MODEL_DIR, exist_ok=True)
@@ -198,15 +198,15 @@ def evaluate_model(
 def train_with_hyperparameters():
     hyperparamenters = Hyperparameters(
         [
-            Hyperparameter(0.8, 0.6, num_of_episodes=5000),
-            Hyperparameter(0.9, 0.6, num_of_episodes=5000),
-            Hyperparameter(0.95, 0.6, num_of_episodes=5000),
-            Hyperparameter(0.8, 0.7, num_of_episodes=5000),
-            Hyperparameter(0.9, 0.7, num_of_episodes=5000),
-            Hyperparameter(0.95, 0.7, num_of_episodes=5000),
-            Hyperparameter(0.8, 0.8, num_of_episodes=5000),
-            Hyperparameter(0.9, 0.8, num_of_episodes=5000),
-            Hyperparameter(0.95, 0.8, num_of_episodes=5000),
+            Hyperparameter(0.8, 0.6, num_of_episodes=100),
+            # Hyperparameter(0.9, 0.6, num_of_episodes=100),
+            # Hyperparameter(0.95, 0.6, num_of_episodes=100),
+            # Hyperparameter(0.8, 0.7, num_of_episodes=100),
+            # Hyperparameter(0.9, 0.7, num_of_episodes=50wp00),
+            # Hyperparameter(0.95, 0.7, num_of_episodes=5000),
+            # Hyperparameter(0.8, 0.8, num_of_episodes=5000),
+            # Hyperparameter(0.9, 0.8, num_of_episodes=5000),
+            # Hyperparameter(0.95, 0.8, num_of_episodes=5000),
         ]
     )
 

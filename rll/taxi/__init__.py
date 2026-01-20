@@ -94,7 +94,12 @@ def train(agent: Agent, env: VectorEnv):
 
 def train_with_hyperparameter(idx: int, alpha: float, gamma: float):
     print(f"Training with alpha: {alpha} and gamma: {gamma}")
-    env = gym.make_vec("Taxi-v3", num_envs=NUM_OF_ENVS, vectorization_mode="sync")
+    env = gym.make_vec(
+        "Taxi-v3",
+        num_envs=NUM_OF_ENVS,
+        vectorization_mode="sync",
+    )
+    env.metadata["render_fps"] = 120
     agent = Agent(env, alpha=alpha, gamma=gamma)
     _, timesteps, penalties = train(agent, env)
 
