@@ -5,6 +5,7 @@ from rll.mountain_car_sarsa import (
     check_success_rate as check_success_rate_mountain_car_sarsa,
 )
 from rll.cart_pole.train import train as train_cart_pole
+from rll.cart_pole.network import train as train_cart_pole_network
 import argparse
 
 
@@ -37,6 +38,8 @@ def main():
     elif args.project == "cart_pole":
         if args.trainOrRun == "train":
             train_cart_pole()
+        if args.trainOrRun == "train_network":
+            train_cart_pole_network()
 
 
 if __name__ == "__main__":
