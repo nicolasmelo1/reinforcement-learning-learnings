@@ -13,10 +13,11 @@ import torch.optim as optim
 
 from rll.cart_pole.agent import BaseAgent
 from rll.cart_pole.model import LinearModel
+from rll.cart_pole.utils import Hyperparameter
 
 
 @dataclass
-class DQNHyperparameters:
+class DQNHyperparameters(Hyperparameter):
     """Configuration for a DQN agent.
 
     Attributes:
@@ -39,7 +40,7 @@ class DQNHyperparameters:
     min_replay_size: int = 1_000
     epsilon_start: float = 1.0
     epsilon_end: float = 0.05
-    epsilon_decay_steps: int = 50_000
+    epsilon_decay_steps: int = 10_000
     target_update_interval: int = 1_000
     max_grad_norm: float | None = 10.0
 
@@ -127,6 +128,9 @@ class DQNAgent(BaseAgent):
         """
         batch = random.sample(self.replay, self.hp.batch_size)
         states, actions, rewards, next_states, dones = map(np.array, zip(*batch))
+        print(
+            type(states), type(actions), type(rewards), type(next_states), type(dones)
+        )
         return states, actions, rewards, next_states, dones
 
     def learn(self) -> float | None:
@@ -193,3 +197,31 @@ class DQNAgent(BaseAgent):
         self.remember(transition)
         self.total_steps += 1
         return self.learn()
+
+    def save_checkpoint(self, path: str) -> None:
+        """Save model, target model, optimizer, and step counter."""
+        checkpoint = {
+            "model_state_dict": self.model.state_dict(),
+            "target_model_state_dict": self.target_model.state_dict(),
+            "optimizer_state_dict": self.optimizer.state_dict(),
+            "total_steps": self.total_steps,
+            "hyperparameters": self.hp,
+        }
+        torch.save(checkpoint, path)
+
+    def load_checkpoint(self, path: str) -> None:
+        """Load model, target model, optimizer, and step counter."""
+        checkpoint = torch.load(path, map_location=self.device, weights_only=False)
+        self.model.load_state_dict(checkpoint["model_state_dict"])
+        self.target_model.load_state_dict(checkpoint["target_model_state_dict"])
+        self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        self.total_steps = int(checkpoint.get("total_steps", 0))
+        self.target_model.eval()
+
+    def save(self, path: str) -> None:
+        """Save a DQN checkpoint (wrapper for compatibility with BaseAgent)."""
+        self.save_checkpoint(path)
+
+    def load(self, path: str) -> None:
+        """Load a DQN checkpoint (wrapper for compatibility with BaseAgent)."""
+        self.load_checkpoint(path)
