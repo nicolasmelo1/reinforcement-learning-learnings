@@ -43,7 +43,9 @@ class DQNHyperparameters(Hyperparameter):
     max_grad_norm: float | None = 10.0
 
 
-Transition = Tuple[np.ndarray, int, float, np.ndarray, bool]
+Transition = Tuple[
+    np.ndarray, np.ndarray | int, np.ndarray | float, np.ndarray, np.ndarray | bool
+]
 
 
 class DQNAgent(BaseAgent):
@@ -82,7 +84,7 @@ class DQNAgent(BaseAgent):
         self.replay: Deque[Transition] = deque(maxlen=self.hp.replay_capacity)
         self.total_steps = 0
 
-    def epsilon(self) -> float:
+    def __epsilon(self) -> float:
         """Return the current epsilon for epsilon-greedy exploration."""
         if self.total_steps >= self.hp.epsilon_decay_steps:
             return self.hp.epsilon_end
@@ -101,8 +103,9 @@ class DQNAgent(BaseAgent):
         Returns:
             Action index.
         """
-        if explore and random.random() < self.epsilon():
+        if explore and random.random() < self.__epsilon():
             return int(self.env.action_space.sample())
+
         state_t = torch.as_tensor(
             state, dtype=torch.float32, device=self.device
         ).unsqueeze(0)
@@ -110,15 +113,15 @@ class DQNAgent(BaseAgent):
             q_values = self.model(state_t)
         return int(torch.argmax(q_values, dim=1).item())
 
-    def remember(self, transition: Transition) -> None:
+    def __remember(self, transition: Transition) -> None:
         """Store a transition in the replay buffer."""
         self.replay.append(transition)
 
-    def can_learn(self) -> bool:
+    def __can_learn(self) -> bool:
         """Return True if replay has enough samples to start learning."""
         return len(self.replay) >= self.hp.min_replay_size
 
-    def sample_batch(self) -> Transition:
+    def __sample_batch(self) -> Transition:
         """Sample a minibatch uniformly from replay.
 
         Returns:
@@ -126,9 +129,6 @@ class DQNAgent(BaseAgent):
         """
         batch = random.sample(self.replay, self.hp.batch_size)
         states, actions, rewards, next_states, dones = map(np.array, zip(*batch))
-        print(
-            type(states), type(actions), type(rewards), type(next_states), type(dones)
-        )
         return states, actions, rewards, next_states, dones
 
     def learn(self) -> float | None:
@@ -137,10 +137,10 @@ class DQNAgent(BaseAgent):
         Returns:
             Loss value if an update was performed, otherwise None.
         """
-        if not self.can_learn():
+        if not self.__can_learn():
             return None
 
-        states, actions, rewards, next_states, dones = self.sample_batch()
+        states, actions, rewards, next_states, dones = self.__sample_batch()
         states_t = torch.as_tensor(states, dtype=torch.float32, device=self.device)
         actions_t = torch.as_tensor(actions, dtype=torch.int64, device=self.device)
         rewards_t = torch.as_tensor(rewards, dtype=torch.float32, device=self.device)
@@ -192,7 +192,7 @@ class DQNAgent(BaseAgent):
             Loss value if an update was performed, otherwise None.
         """
         transition = (state, int(action), float(reward), next_state, bool(done))
-        self.remember(transition)
+        self.__remember(transition)
         self.total_steps += 1
         return self.learn()
 
